@@ -21,7 +21,7 @@ jobs:
       - name: Build the image (also checks the pinned Claude CLI version)
         run: docker build -t sellbird:ci .
       - name: Scan the image for known vulnerabilities (fail on high or critical)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           image-ref: sellbird:ci
           severity: HIGH,CRITICAL
