@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [hardening/option-a, main]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build, scan and audit the hardened image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint the Dockerfile
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+      - name: Build the image (also checks the pinned Claude CLI version)
+        run: docker build -t sellbird:ci .
+      - name: Scan the image for known vulnerabilities (fail on high or critical)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: sellbird:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Audit the Python lockfile
+        run: |
+          python -m pip install --quiet pip-audit
+          pip-audit --requirement requirements.lock --require-hashes --disable-pip
+      - name: Confirm the Claude CLI version is the pinned one
+        run: |
+          docker run --rm --entrypoint claude sellbird:ci --version | grep -q "^2.1.346"
