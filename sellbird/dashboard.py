@@ -4690,6 +4690,11 @@ def _check_loopback_bind(host: str) -> str:
     name = (host or "").strip().lower()
     if name.startswith("[") and name.endswith("]"):
         name = name[1:-1]
+    # Hardened container only (Dockerfile sets SELLBIRD_CONTAINER_BIND=1): listen on
+    # the container's own interface so Docker can publish the port, and let Docker
+    # publish it to 127.0.0.1 on the host alone. Every other host stays loopback-only.
+    if name == "0.0.0.0" and os.environ.get("SELLBIRD_CONTAINER_BIND") == "1":
+        return name
     if not auth.is_loopback(name):
         raise DashboardSetupError(
             f"Refusing to listen on {host!r}: the dashboard only listens on this machine "
@@ -4703,6 +4708,9 @@ def dashboard_url(host: str = "127.0.0.1", port: int = 5555) -> str:
     never send to the server (so it stays out of logs and Referer); the
     page moves it to sessionStorage and strips it from the address bar."""
     name = _check_loopback_bind(host)
+    if name == "0.0.0.0":
+        # The container's wildcard bind is reached through the host's 127.0.0.1 publish.
+        name = "127.0.0.1"
     try:
         if ipaddress.ip_address(name).version == 6:
             name = f"[{name}]"

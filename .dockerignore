@@ -2,6 +2,7 @@
 # credentials, Git history, environments, or browser artifacts to the builder.
 **
 !Dockerfile
+!requirements.lock
 !requirements.txt
 !sellbird.yaml
 !sellbird/
@@ -10,5 +11,10 @@
 !prompts/**
 !skills/
 !skills/**
+!docker/
+!docker/entrypoint.sh
+!docker/claude/
+!docker/claude/package.json
+!docker/claude/package-lock.json
 **/__pycache__
 **/*.pyc
